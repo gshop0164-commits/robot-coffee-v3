@@ -45,7 +45,17 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(SRC, "rb") as src, open(OUT, "wb") as dst:
         dst.write(src.read())
-    print(f"wrote {OUT} ({size} bytes, {width}x{height})")
+    # Verify the written artifact: same size and a valid PNG header,
+    # so a truncated or failed copy can never pass as a valid entry.
+    out_size = os.path.getsize(OUT)
+    if out_size != size:
+        print(f"output is {out_size} bytes, expected {size}", file=sys.stderr)
+        return 1
+    out_w, out_h = png_size(OUT)
+    if (out_w, out_h) != (EXPECT_W, EXPECT_H):
+        print(f"output is {out_w}x{out_h}, expected 1024x1024", file=sys.stderr)
+        return 1
+    print(f"wrote {OUT} ({size} bytes, {width}x{height}), verified")
     return 0
 
 
